@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="common.css">
+<style>
+  #bar { height: 36px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--bar); border-bottom: 1px solid var(--border); overflow: hidden; white-space: nowrap; }
+  .tab { border: 1px solid transparent; padding: 3px 10px; border-radius: 5px; }
+  .tab.on { background: var(--accent-dim); border-color: var(--accent); }
+  #full.on { background: var(--accent-dim); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="bar"><span id="tabs" class="row"></span><span class="grow"></span><button id="full" title="Página inteira do canal (Twitch: o site com o menu da conta)">Página inteira</button><button id="next">Próxima conta ▶</button></div>
+<script src="lives.js"></script>
+</body>
+</html>

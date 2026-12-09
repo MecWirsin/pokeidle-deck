@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'">
+<title>PokeIdle Deck</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="bar">
+  <span class="brand">PokeIdle Deck</span>
+  <span class="sep"></span>
+  <button class="tb" data-layout="Grid" title="As 4 contas em grade">▦ Grade</button>
+  <button class="tb" data-layout="Columns" title="As 4 contas lado a lado">▥ Colunas</button>
+  <button class="tb" data-layout="Focus" title="Uma conta ocupando o deck (as outras continuam rodando escondidas)">▣ Foco</button>
+  <span class="sep"></span>
+  <span id="accounts"></span>
+  <span class="sep"></span>
+  <button class="tb" id="echo" title="Eco: um clique numa conta se repete nas outras (no mesmo botão)">⇄ Eco</button>
+  <span class="sep"></span>
+  <button class="tb big" id="zoomOut" title="Diminuir o zoom de todas as contas">−</button>
+  <button class="tb" id="zoom" title="Zoom de todas as contas">Zoom 100% ▾</button>
+  <button class="tb big" id="zoomIn" title="Aumentar o zoom de todas as contas">+</button>
+  <span class="grow"></span>
+  <button class="tb" id="twitch" title="Abre os chats da Twitch da conta, com o botão dos pontos e o baú, para resgatar na mão (300 pontos = 1 h de +15% de XP)">twitch ▾</button>
+  <button class="tb" id="kick" title="Abre os chats da Kick da conta, para resgatar os pontos do canal (300 pontos = 1 h de +15% de XP)">kick ▾</button>
+  <button class="tb" id="lives" title="Lives da Twitch e da Kick tocando em segundo plano, juntando os pontos dos canais (o bônus das lives no jogo)">Lives ▾</button>
+  <button class="tb" id="sniper" title="Liga ou desliga o Rotom Sniper (compras automáticas no mercado) em todas as contas">🎯 Sniper ▾</button>
+  <button class="tb" id="extensions" title="Instalar e gerenciar as extensões de cada conta">🧩 Extensões</button>
+  <span class="split"><button class="tb" id="ultra" title="ULTRA em todas as contas: o Modo ULTRA Economia do jogo (ULTRA Battery Saver). O jogo inteiro sai da tela e fica só uma caixa com o XP, o Gold, os drops e os shinies da sessão; a caça continua. Na setinha, o menos animações">⚡ ULTRA</button><button class="tb arrow" id="ultraMenu" title="Menos animações, quadros e sprites">▾</button></span>
+  <button class="tb" id="fullscreen" title="Tela cheia (F11 · no Mac também ⌃⌘F)">⛶</button>
+</div>
+<div id="panes"></div>
+<div id="status">
+  <span id="ram" class="muted"></span>
+  <span class="muted dot">·</span>
+  <span id="vote" class="muted"></span>
+  <span class="grow"></span>
+  <span id="diag" class="link muted" title="O jogo não carrega? Gera na Mesa (Área de trabalho) um .zip com o log da carga de cada conta, prints e as informações do computador e da rede (sem senha, token nem cookie), para mandar a quem cuida do deck.">🩺 Gerar diagnóstico</span>
+  <span class="muted dot">·</span>
+  <span class="muted">by: artbruno</span>
+</div>
+<script src="deck.js"></script>
+</body>
+</html>

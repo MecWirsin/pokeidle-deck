@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Recompra</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  #main { flex: 1; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .card h3 .corner { margin-left: auto; font-weight: normal; color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 10px; }
+  .line input { width: 150px; text-align: right; }
+  select { width: 100%; }
+  #potionInfo { white-space: pre-line; margin-top: 8px; }
+  #log { width: 100%; height: 120px; font: 11.5px ui-monospace, Menlo, Consolas, monospace; display: none; }
+  #logToggle { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="row">
+    <label class="switch"><input type="checkbox" id="on"><b>Recompra ligada</b></label>
+    <span id="state" class="pill">desligada</span>
+    <span class="grow"></span>
+    <span class="info" title="Quando o estoque fica abaixo de &quot;quando tiver menos de&quot;, compra o lote de &quot;Comprar&quot; no Market do NPC, uma vez, e só volta a comprar quando cair abaixo de novo. Ex.: comprar 30.000 quando tiver menos de 5.000 fica com uns 35.000. O jogo aceita até 9.999 por pedido: um lote maior sai em pedidos seguidos, um a cada 4 s. Sem ouro para o lote inteiro, espera juntar; poção ou revive zerado compra o que o ouro deixar. Se o ouro não der para tudo: poções, depois revives, depois a pokebola. Comece com pouco e aumente conforme o ouro. Vale na hora, sem botão de salvar.">i</span>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3><label class="switch"><input type="checkbox" id="ballsOn">Pokébola</label><span class="corner" id="ballInfo">na mochila: —</span></h3>
+      <select id="ball"></select>
+      <div class="line"><span class="muted">Comprar</span><input id="ballQty" title="Quanto comprar de uma vez quando o estoque cai abaixo do limite (uma compra, não aos poucos)."></div>
+      <div class="line"><span class="muted">quando tiver menos de</span><input id="ballBelow"></div>
+    </div>
+    <div class="card">
+      <h3><label class="switch"><input type="checkbox" id="revivesOn">Revives</label><span class="corner" id="reviveInfo">na mochila: —</span></h3>
+      <div class="muted" id="reviveBuy" style="height:30px;line-height:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">sempre o mais barato</div>
+      <div class="line"><span class="muted">Comprar</span><input id="reviveQty" title="Quanto comprar de uma vez quando o estoque cai abaixo do limite (uma compra, não aos poucos)."></div>
+      <div class="line"><span class="muted">quando tiver menos de</span><input id="reviveBelow" title="Conta todos os revives juntos."></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3><label class="switch"><input type="checkbox" id="potionsOn">Poções</label><span class="corner" id="potionHave">na mochila (todas): —</span></h3>
+    <select id="potion" style="width:420px"></select>
+    <div class="row" style="margin-top:8px"><span class="muted">Comprar</span><input id="potionQty" style="width:150px;text-align:right" title="Quanto comprar de uma vez quando o estoque cai abaixo do limite (uma compra, não aos poucos).">
+      <span class="muted" style="margin-left:16px">quando tiver menos de</span><input id="potionBelow" style="width:150px;text-align:right" title="Conta todas as poções juntas (a Golden Potion também)."></div>
+    <div style="margin-top:8px"><label class="switch"><input type="checkbox" id="potionFirst">Pôr a poção escolhida em 1º na fila da automação "Usar Poções"</label></div>
+    <div id="potionInfo" class="muted small"></div>
+  </div>
+  <div class="row"><span>Nunca deixar o ouro abaixo de</span><input id="goldFloor" style="width:170px;text-align:right"><span id="gold" class="muted"></span></div>
+  <div><span id="logToggle" class="muted">▸ Registro</span> <span id="logCount" class="pill">0</span></div>
+  <textarea id="log" readonly></textarea>
+</div>
+<div class="footer"><span class="note">Vale na hora, sem salvar.</span><button id="close">Fechar</button></div>
+<script src="restock.js"></script>
+</body>
+</html>

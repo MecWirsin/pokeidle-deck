@@ -1,0 +1,78 @@
+# PokeIdle Deck (Mac e Windows)
+
+O mesmo deck da pasta `PokeIdleMulti`, refeito em Electron para rodar no **macOS** (e também no Windows).
+Tem tudo o que o deck do Windows tem: as 4 contas, os layouts, o zoom, o ULTRA e o menos animações, o Eco,
+a recompra, o PvP, as lives da Twitch e da Kick (com o baú, os resgates, a guarda do bônus, o resgate em lote e o registro),
+o voto do IdleHub, as extensões (do Chrome, da Web Store ou de uma pasta) com o Rotom Sniper, e o diagnóstico.
+
+Os dados ficam separados do deck do Windows:
+
+- Mac: `~/Library/Application Support/PokeIdleDeck`
+- Windows: `%APPDATA%\PokeIdleDeck`
+
+O `deck.json`, os logs, o registro dos resgates e os perfis das contas ficam nessa pasta.
+
+## Baixar e usar no Mac (sem instalar nada)
+
+1. Descubra o tipo do seu Mac: maçã () → **Sobre Este Mac**. "Chip Apple M1/M2/M3/M4" = chip Apple; "Processador Intel" = Intel.
+2. Na página [Releases](../../releases/latest), baixe:
+   - chip Apple: `PokeIdleDeck-mac-arm64.zip`
+   - Intel: `PokeIdleDeck-mac-x64.zip`
+3. Dê dois cliques no zip e arraste o **PokeIdleDeck** para **Aplicativos**.
+4. Só na primeira vez: abra o **Terminal** (⌘ Espaço → Terminal), cole a linha abaixo e aperte Enter.
+   O app não tem assinatura paga da Apple, e é isso que libera ele.
+
+   ```
+   xattr -cr /Applications/PokeIdleDeck.app && codesign --force --deep --sign - /Applications/PokeIdleDeck.app
+   ```
+
+   Se aparecer *Permission denied*, ponha `sudo ` antes de `xattr` e de `codesign` e digite a senha do Mac.
+5. Abra o PokeIdleDeck em Aplicativos. Se ainda aparecer um aviso: **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**.
+
+Se der problema: o app abre e fecha na hora → baixou o zip do tipo errado de Mac. O jogo não carrega → **Gerar diagnóstico**
+na barra de baixo salva um .zip na Mesa (sem senha, token nem cookie) para mandar a quem cuida do deck.
+
+## Gerar os apps do Mac pelo Windows
+
+```
+npm install
+node scripts/pack-mac.js
+```
+
+Saem em `dist/` os dois zips (chip Apple e Intel), já com o deck dentro.
+
+## Gerar o app do Mac num Mac
+
+Rode isto **num Mac**, com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, dentro desta pasta:
+
+```
+npm install
+npm run dist:mac
+```
+
+Saem em `dist/` o `.dmg` e o `.zip`, para Mac com chip Apple (arm64) e para Mac Intel (x64).
+
+## Abrir no Mac pela primeira vez
+
+O app não é assinado pela Apple, então o macOS bloqueia a primeira abertura. Para liberar:
+
+- clique no app com o **botão direito → Abrir → Abrir**; ou
+- se o Mac disser que o app "está danificado", rode no Terminal:
+
+  ```
+  xattr -cr /Applications/PokeIdleDeck.app
+  ```
+
+## Testar sem gerar o app
+
+```
+npm install
+npm start
+```
+
+## Diferenças do Mac
+
+- Tela cheia: F11 ou ⌃⌘F.
+- Zoom: ⌘+ e ⌘− (no Windows, Ctrl+ e Ctrl−).
+- "Importar do meu Chrome" procura em `~/Library/Application Support/Google/Chrome`.
+- O diagnóstico vai para a Mesa (Desktop).

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'">
+<title>Extensões das contas</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  #main { flex: 1; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .warn { color: var(--warn-ink); font-size: 12px; }
+  .scroll { flex: 1; }
+  td img { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
+  #addMenu { position: absolute; background: var(--bar); border: 1px solid var(--border); border-radius: 6px; padding: 4px; display: none; z-index: 5; }
+  #addMenu div { padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+  #addMenu div:hover { background: var(--hover); }
+  #pick { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; }
+  #pick .card { width: 520px; max-height: 80vh; display: flex; flex-direction: column; gap: 10px; }
+  #pickList { max-height: 50vh; overflow: auto; }
+  #pickList label { display: flex; gap: 8px; padding: 5px 4px; border-radius: 4px; cursor: pointer; }
+  #pickList label:hover { background: var(--hover); }
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="row"><span class="muted">Conta</span><select id="account" style="width:220px"></select></div>
+  <div class="warn">⚠ Extensão nova (ou ligada de novo) só entra na página depois de recarregar a conta: ⟳ no cabeçalho dela.</div>
+  <div class="scroll"><table class="list"><thead><tr><th style="width:36px"></th><th>Extensão (marcada = ligada)</th><th style="width:90px">Versão</th><th>ID</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="row" style="position:relative">
+    <button class="primary" id="add">+ Adicionar ▾</button>
+    <div id="addMenu"><div data-a="chrome">Importar do meu Chrome…</div><div data-a="store">Da Chrome Web Store…</div><div data-a="folder">Pasta descompactada…</div></div>
+    <label class="switch" title="Ligado: a extensão nova entra em todas as contas do deck de uma vez."><input type="checkbox" id="all">Instalar em todas as contas</label>
+  </div>
+</div>
+<div class="footer"><span class="note"></span>
+  <button id="settings" title="Copia as configurações da extensão escolhida de outro lugar (Chrome ou outra conta) para esta conta.">Trazer configurações…</button>
+  <button id="options">Opções</button><button class="danger" id="remove">Remover</button><button id="close">Fechar</button></div>
+<div id="pick"><div class="card"><b id="pickTitle"></b><div id="pickHint" class="muted"></div><div id="pickList"></div>
+  <div class="row" style="justify-content:flex-end"><button id="pickCancel">Cancelar</button><button class="primary" id="pickOk">OK</button></div></div></div>
+<script src="extensions.js"></script>
+</body>
+</html>

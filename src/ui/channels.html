@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Config das lives</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  #main { flex: 1; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 240px; }
+  .lists .card { display: flex; flex-direction: column; gap: 8px; }
+  .lists textarea { flex: 1; min-height: 140px; font: 12.5px ui-monospace, Menlo, Consolas, monospace; }
+  input[type=number] { width: 80px; }
+  table.acc { width: 100%; border-collapse: collapse; }
+  table.acc th { text-align: left; color: var(--muted); font-size: 11.5px; padding: 6px 8px; background: var(--bar); }
+  table.acc td { padding: 6px 8px; border-top: 1px solid #22222c; }
+  table.acc select { width: 210px; }
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="row"><span class="muted">Um canal por linha, na ordem de prioridade. O deck abre as primeiras que estiverem no ar.</span>
+    <span class="info" title="Um canal por linha, como aparece no endereço (twitch.tv/rodil → rodil). Use os streamers oficiais do painel de bônus do jogo.
+
+O deck abre o player das primeiras da lista que estiverem no ar, até o número de &quot;Lives abertas por conta&quot; (a primeira tem prioridade), e não deixa live offline aberta. Ao salvar, as lives abertas reabrem com os canais novos.
+
+As lives abrem leves: o player da Twitch fica parado e o da Kick em branco (só para o baú e os resgates), e quem assiste é o deck, sem navegador. Gasta quase nada e rende igual.">i</span></div>
+  <div class="lists">
+    <div class="card">
+      <div class="row"><span class="pill twitch">Twitch</span><b>canais, em ordem de prioridade</b><span class="grow"></span><span class="muted small" id="twitchCount"></span></div>
+      <textarea id="twitch" spellcheck="false"></textarea>
+      <div class="row"><span title="Quantas lives da Twitch cada conta deixa abertas (de fábrica 2; 0 = nenhuma).">Lives abertas por conta</span><input type="number" id="twitchLives" min="0"></div>
+      <div class="row"><label class="switch"><input type="checkbox" id="claim">Pegar o baú de bônus sozinho</label><span class="muted small">+50 a cada ~15 min</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="pill kick">Kick</span><b>canais, em ordem de prioridade</b><span class="grow"></span><span class="muted small" id="kickCount"></span></div>
+      <textarea id="kick" spellcheck="false"></textarea>
+      <div class="row"><span title="Quantas lives da Kick cada conta deixa abertas (de fábrica 2; 0 = nenhuma).">Lives abertas por conta</span><input type="number" id="kickLives" min="0"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><b>Por conta</b><span class="grow"></span><span class="muted small">vincule a Kick e a Twitch no jogo em cada conta que resgata</span></div>
+    <table class="acc"><thead><tr><th>Conta</th>
+      <th>Resgatar na Kick <span class="info" title="Confere o saldo de cada live aberta na conta (Kick a cada 5 min, Twitch a cada 2) e resgata 1 bônus se der (as horas acumulam).
+
+Sem a Kick vinculada no jogo (Bônus na Kick) os pontos voltam: o deck para de resgatar nesta conta e avisa no menu Lives.">i</span></th>
+      <th>Resgatar na Twitch <span class="info" title="Confere o saldo de cada live aberta na conta (Kick a cada 5 min, Twitch a cada 2) e resgata 1 bônus se der (as horas acumulam).
+
+Sem a Twitch vinculada no jogo (Bônus Twitch) os pontos voltam: o deck para de resgatar nesta conta e avisa no menu Lives.">i</span></th>
+      <th>Guarda <span class="info" title="Guarda do bônus: quando o bônus escolhido da conta num site vence em menos de 30 min (ou venceu), o deck procura nos canais da lista e nos oficiais do jogo, fora das lives abertas, offline primeiro, um com pontos e resgata 1 ali (as horas somam). Confere no jogo se o tempo subiu.">i</span></th></tr></thead>
+      <tbody id="accounts"></tbody></table>
+  </div>
+</div>
+<div class="footer"><span class="note">As lives abertas reabrem ao salvar.</span><button id="cancel">Cancelar</button><button class="primary" id="save">Salvar</button></div>
+<script src="channels.js"></script>
+</body>
+</html>

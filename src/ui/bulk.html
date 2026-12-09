@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Resgate em lote (pontos da Twitch e da Kick)</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  #main { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .warn { color: var(--warn-ink); }
+  .grid { display: grid; grid-template-columns: 90px 1fr; gap: 8px 10px; align-items: center; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .seg button.on { background: var(--accent-dim); border-color: var(--accent); }
+  .kind { display: grid; grid-template-columns: 180px 80px 1fr; gap: 10px; align-items: center; }
+  .kind input { width: 80px; }
+  #total { white-space: pre-line; font-weight: 600; }
+  #total.bad { color: var(--bad-ink); } #total.ok { color: var(--ok-ink); }
+  #progress { flex: 1; min-height: 100px; overflow: auto; font-size: 12.5px; padding: 6px 8px; user-select: text; }
+  #progress div.w { color: var(--warn-ink); }
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="warn">⚠  Gasta os pontos na hora: um por vez, de 1 a 2 s entre eles; para no primeiro erro do site.</div>
+  <div class="grid">
+    <span class="muted">Conta</span><select id="account" style="width:260px"></select>
+    <span class="muted">Site</span><span class="seg"><button data-s="Twitch" class="on">Twitch</button><button data-s="Kick">Kick</button></span>
+    <span class="muted">Canal</span><span class="row"><input id="channel" style="width:200px" spellcheck="false"><button id="check">Conferir saldo</button></span>
+  </div>
+  <div id="balance" class="muted"></div>
+  <div id="kinds" class="card" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div id="total"></div>
+  <b class="muted small">Andamento</b>
+  <div id="progress" class="scroll"></div>
+</div>
+<div class="footer"><span class="note"></span><button id="cancel">Cancelar</button><button class="danger-fill" id="redeem" disabled>Resgatar</button></div>
+<script src="bulk.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Registro dos resgates</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  #main { flex: 1; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .scroll { flex: 1; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .seg button.on { background: var(--accent-dim); border-color: var(--accent); }
+  td.bad { color: var(--bad-ink); } td.ok { color: var(--ok-ink); } td.warn { color: var(--warn-ink); }
+  td.what { white-space: normal; max-width: none; user-select: text; }
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="row">
+    <select id="account" style="width:200px"><option value="">Todas as contas</option></select>
+    <span class="seg"><button data-s="" class="on">Todos</button><button data-s="Kick">Kick</button><button data-s="Twitch">Twitch</button></span>
+    <input id="search" class="grow" placeholder="Buscar canal ou texto…">
+  </div>
+  <div class="scroll"><table class="list"><thead><tr><th style="width:110px">Hora</th><th style="width:110px">Conta</th><th style="width:60px">Site</th><th style="width:130px">Canal</th><th>O que houve</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<div class="footer"><span class="note">O mais novo em cima. Cada conta guarda os últimos 7 dias.</span>
+  <button id="open">Abrir o arquivo</button><button class="danger" id="clear">Limpar</button><button id="close">Fechar</button></div>
+<script src="redeemlog.js"></script>
+</body>
+</html>
