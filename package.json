@@ -9,7 +9,8 @@
   "scripts": {
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "migrar": "electron scripts/migrar.js"
   },
   "dependencies": {
     "ws": "^8.18.0"

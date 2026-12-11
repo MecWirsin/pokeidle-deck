@@ -32,6 +32,18 @@ O `deck.json`, os logs, o registro dos resgates e os perfis das contas ficam nes
 Se der problema: o app abre e fecha na hora → baixou o zip do tipo errado de Mac. O jogo não carrega → **Gerar diagnóstico**
 na barra de baixo salva um .zip na Mesa (sem senha, token nem cookie) para mandar a quem cuida do deck.
 
+## Trazer tudo do deck antigo do Windows
+
+No mesmo PC onde roda o deck antigo (PokeIdleMulti), com **os dois decks fechados**:
+
+```
+npm run migrar
+```
+
+Traz os logins de cada conta (jogo, Twitch, Kick, Google, Discord), o Local Storage e o IndexedDB, a config (`deck.json`),
+o registro dos resgates e as extensões. O deck antigo não muda. O que o deck novo já tinha vai para uma pasta
+`backup-antes-da-migracao-…` dentro da pasta de dados dele.
+
 ## Gerar os apps do Mac pelo Windows
 
 ```
