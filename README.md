@@ -32,6 +32,14 @@ O `deck.json`, os logs, o registro dos resgates e os perfis das contas ficam nes
 Se der problema: o app abre e fecha na hora → baixou o zip do tipo errado de Mac. O jogo não carrega → **Gerar diagnóstico**
 na barra de baixo salva um .zip na Mesa (sem senha, token nem cookie) para mandar a quem cuida do deck.
 
+## Atualização automática (Mac)
+
+O app do Mac confere o GitHub ao abrir e a cada 6 horas. Quando sai uma release nova, ele mostra o que mudou e
+pergunta: **Instalar**, **Agora não** ou **Pular esta versão**. Em "Instalar" ele baixa o .zip certo (Apple Silicon ou
+Intel), libera o app, fecha, troca e abre de novo, com os logins e a config como estavam.
+Para publicar uma versão: suba o `version` do package.json, rode `node scripts/pack-mac.js` e crie a release
+`v<versão>` com os dois .zip.
+
 ## Trazer tudo do deck antigo do Windows
 
 No mesmo PC onde roda o deck antigo (PokeIdleMulti), com **os dois decks fechados**:

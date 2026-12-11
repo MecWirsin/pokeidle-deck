@@ -1,7 +1,7 @@
 {
   "name": "pokeidle-deck",
   "productName": "PokeIdleDeck",
-  "version": "2026.11.20",
+  "version": "2026.12.10",
   "description": "Deck do PokeIdle: 4 contas lado a lado, lives da Twitch/Kick, recompra, PvP e voto. Versão Electron (macOS e Windows).",
   "author": "artbruno",
   "license": "UNLICENSED",

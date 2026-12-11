@@ -27,6 +27,7 @@ const S = require('./lib/scripts');
 const { Cdp, evaluate } = require('./lib/cdp');
 const dialogs = require('./lib/windows');
 const livesCtl = require('./lib/livesctl');
+const { Updater } = require('./lib/updater');
 
 const ACCOUNTS = C.ACCOUNTS;
 const ZOOM_LEVELS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5];
@@ -122,6 +123,8 @@ class Deck {
       }
     });
     this.wireSessions();
+    this.updater = new Updater(this, deckLog);
+    this.updater.start();
 
     for (let i = 0; i < ACCOUNTS; i++) {
       const pane = new Pane(this, i);
@@ -178,6 +181,7 @@ class Deck {
 
   shutdown() {
     clearInterval(this.clock);
+    if (this.updater) this.updater.stop();
     for (let i = 0; i < ACCOUNTS; i++) this.closeLives(i, true);
     for (const p of this.panes) p.dispose();
     app.quit();
@@ -851,6 +855,8 @@ class Deck {
 
   // ---------- Caixas ----------
   message(text, title = null, icon = null) { return dialogs.box(this, { title: title || 'PokeIdle Deck', text, icon, buttons: [{ label: 'OK', value: 1, kind: 'primary' }] }); }
+
+  boxAsk(text, title, buttons) { return dialogs.box(this, { title, text, buttons }); }
 
   async confirm(text, title, verb, danger = false) {
     const r = await dialogs.box(this, { title, text, buttons: [{ label: 'Cancelar', value: 0 }, { label: verb, value: 1, kind: danger ? 'danger' : 'primary' }] });
