@@ -375,11 +375,24 @@ const TWITCH_POINTS_QUERY =
   'query($login:String!){currentUser{id} user(login:$login){id channel{self{communityPoints{balance availableClaim{id}}}' +
   ' communityPointsSettings{customRewards{id title prompt cost isEnabled isPaused isInStock cooldownExpiresAt}}}}}';
 
+// Os pedidos do deck vão pela rede do Chromium (a mesma das páginas): o fetch do Node leva 403 da Cloudflare da Kick.
+// Uma sessão só para isso, na memória, sem os cookies das contas.
+let netSession;
+function deckFetch(url, init) {
+  try {
+    if (!netSession) {
+      const { app, session } = require('electron');
+      if (app && app.isReady()) netSession = session.fromPartition('deck-net');
+    }
+  } catch { /* fora do Electron */ }
+  return netSession ? netSession.fetch(url, init) : fetch(url, init);
+}
+
 async function timedFetch(url, init, ms = 20000) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms);
   try {
-    return await fetch(url, { ...init, signal: ctl.signal });
+    return await deckFetch(url, { ...init, signal: ctl.signal });
   } finally {
     clearTimeout(t);
   }

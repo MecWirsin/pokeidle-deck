@@ -7,7 +7,11 @@ const { app, BrowserWindow, ipcMain, Menu, screen, shell, session } = require('e
 
 app.setName('PokeIdleDeck');
 // Os dados ficam numa pasta própria (no Mac: ~/Library/Application Support/PokeIdleDeck).
-app.setPath('userData', path.join(app.getPath('appData'), 'PokeIdleDeck'));
+// POKEIDLE_DECK_DATA: outra pasta (para testar uma cópia sem mexer no deck aberto).
+app.setPath('userData', process.env.POKEIDLE_DECK_DATA || path.join(app.getPath('appData'), 'PokeIdleDeck'));
+// Sem passkey (WebAuthn): o login da Twitch e da Kick tentava a "chave de segurança" do Windows/Mac a cada abertura.
+// Sem ela, os sites pedem usuário e senha.
+app.commandLine.appendSwitch('disable-blink-features', 'WebAuth');
 for (const s of ['disable-background-timer-throttling', 'disable-backgrounding-occluded-windows', 'disable-renderer-backgrounding']) {
   app.commandLine.appendSwitch(s);
 }
