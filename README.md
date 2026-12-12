@@ -12,6 +12,22 @@ Os dados ficam separados do deck do Windows:
 
 O `deck.json`, os logs, o registro dos resgates e os perfis das contas ficam nessa pasta.
 
+## Baixar e usar no Windows (sem instalar nada)
+
+Não precisa de Node.js nem de instalador.
+
+1. Abra a [última versão](https://github.com/MecWirsin/pokeidle-deck/releases/latest) e baixe **`PokeIdleDeck-windows-x64.zip`**.
+2. Clique com o botão direito no zip → **Extrair tudo…** e extraia para uma pasta sua, por exemplo
+   `Documentos\PokeIdleDeck`. Não use `Arquivos de Programas`: lá o deck não consegue se atualizar sozinho.
+3. Abra a pasta e dê dois cliques em **`PokeIdleDeck.exe`**.
+4. Se aparecer **"O Windows protegeu o computador"**, clique em **Mais informações** → **Executar assim mesmo**.
+   Isso só aparece na primeira vez: o app não tem assinatura paga da Microsoft.
+5. Para ter um atalho: botão direito no `PokeIdleDeck.exe` → **Mostrar mais opções** → **Enviar para** →
+   **Área de trabalho (criar atalho)**.
+6. Entre no jogo, na Twitch e na Kick uma vez em cada conta. Depois fica tudo salvo.
+
+Os logins e a config ficam em `%APPDATA%\PokeIdleDeck`, fora da pasta do app.
+
 ## Baixar e usar no Mac (sem instalar nada)
 
 1. Descubra o tipo do seu Mac: maçã () → **Sobre Este Mac**. "Chip Apple M1/M2/M3/M4" = chip Apple; "Processador Intel" = Intel.
@@ -32,13 +48,13 @@ O `deck.json`, os logs, o registro dos resgates e os perfis das contas ficam nes
 Se der problema: o app abre e fecha na hora → baixou o zip do tipo errado de Mac. O jogo não carrega → **Gerar diagnóstico**
 na barra de baixo salva um .zip na Mesa (sem senha, token nem cookie) para mandar a quem cuida do deck.
 
-## Atualização automática (Mac)
+## Atualização automática (Mac e Windows)
 
-O app do Mac confere o GitHub ao abrir e a cada 6 horas. Quando sai uma release nova, ele mostra o que mudou e
-pergunta: **Instalar**, **Agora não** ou **Pular esta versão**. Em "Instalar" ele baixa o .zip certo (Apple Silicon ou
-Intel), libera o app, fecha, troca e abre de novo, com os logins e a config como estavam.
-Para publicar uma versão: suba o `version` do package.json, rode `node scripts/pack-mac.js` e crie a release
-`v<versão>` com os dois .zip.
+O app pronto (Mac ou Windows) confere o GitHub ao abrir e a cada 6 horas. Quando sai uma release nova, ele mostra o que mudou e
+pergunta: **Instalar**, **Agora não** ou **Pular esta versão**. Em "Instalar" ele baixa o .zip certo (Windows, Mac
+Apple Silicon ou Intel), fecha, troca o app e abre de novo, com os logins e a config como estavam.
+Para publicar uma versão: suba o `version` do package.json, rode `node scripts/pack-mac.js` e `npm run pack-win`
+e crie a release `v<versão>` com os três .zip.
 
 ## Trazer tudo do deck antigo do Windows
 

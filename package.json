@@ -1,7 +1,7 @@
 {
   "name": "pokeidle-deck",
   "productName": "PokeIdleDeck",
-  "version": "2026.12.10",
+  "version": "2026.12.11",
   "description": "Deck do PokeIdle: 4 contas lado a lado, lives da Twitch/Kick, recompra, PvP e voto. Versão Electron (macOS e Windows).",
   "author": "artbruno",
   "license": "UNLICENSED",
@@ -10,7 +10,8 @@
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
-    "migrar": "electron scripts/migrar.js"
+    "migrar": "electron scripts/migrar.js",
+    "pack-win": "electron-builder --win zip --x64"
   },
   "dependencies": {
     "ws": "^8.18.0"
@@ -27,6 +28,8 @@
     },
     "files": [
       "src/**/*",
+      "build/icon.png",
+      "build/deck.ico",
       "package.json"
     ],
     "mac": {
@@ -56,17 +59,14 @@
     "win": {
       "target": [
         {
-          "target": "nsis",
+          "target": "zip",
           "arch": [
             "x64"
           ]
         }
       ],
-      "icon": "build/deck.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "icon": "build/deck.ico",
+      "artifactName": "${productName}-windows-${arch}.${ext}"
     }
   }
 }

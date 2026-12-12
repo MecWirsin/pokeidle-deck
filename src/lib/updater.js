@@ -1,8 +1,8 @@
 'use strict';
-// Atualização do app do Mac pelo GitHub: confere a última versão publicada, pergunta e, se a pessoa deixar,
-// baixa o .zip certo (Apple Silicon ou Intel), libera o app novo (xattr + assinatura local) e troca o app
-// depois que o deck fecha, abrindo de novo sozinho.
-// No Windows, rodando pelo código (npm start), não faz nada: lá quem atualiza é o próprio código.
+// Atualização do app pronto (Mac e Windows) pelo GitHub: confere a última versão publicada, pergunta e, se a
+// pessoa deixar, baixa o .zip certo, troca o app depois que o deck fecha e abre de novo sozinho.
+// Mac: Apple Silicon ou Intel, libera o app novo (xattr + assinatura local). Windows: a pasta do PokeIdleDeck.exe.
+// Rodando pelo código (npm start) não faz nada: lá quem atualiza é o próprio código.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -10,7 +10,7 @@ const { execFile, spawn } = require('child_process');
 const { app, net, shell } = require('electron');
 
 const REPO = 'MecWirsin/pokeidle-deck';
-const LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
+const LATEST = process.env.POKEIDLE_UPDATE_FEED || `https://api.github.com/repos/${REPO}/releases/latest`; // a variável é só para testar
 const FIRST_CHECK = 20 * 1000;
 const EVERY = 6 * 60 * 60 * 1000;
 
@@ -27,12 +27,16 @@ function newer(remote, local) {
 const run = (file, args) => new Promise((resolve, reject) =>
   execFile(file, args, { maxBuffer: 1 << 24 }, (e, out, err) => (e ? reject(new Error(`${path.basename(file)}: ${err || e.message}`)) : resolve(out))));
 
-/** A pasta PokeIdleDeck.app de onde o deck está rodando (só no app empacotado do Mac). */
+/** Onde o app pronto está: a pasta PokeIdleDeck.app (Mac) ou a pasta do PokeIdleDeck.exe (Windows). */
 function appBundle() {
-  if (process.platform !== 'darwin' || !app.isPackaged) return null;
+  if (!app.isPackaged) return null;
+  if (process.platform === 'win32') return path.dirname(process.execPath);
+  if (process.platform !== 'darwin') return null;
   const bundle = path.resolve(process.execPath, '..', '..', '..');
   return bundle.endsWith('.app') ? bundle : null;
 }
+const WIN = process.platform === 'win32';
+const assetName = () => (WIN ? 'PokeIdleDeck-windows-x64.zip' : `PokeIdleDeck-mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}.zip`);
 
 class Updater {
   constructor(deck, log = () => {}) {
@@ -98,9 +102,8 @@ class Updater {
   target(release) {
     const bundle = appBundle();
     if (!bundle) return null;
-    try { fs.accessSync(path.dirname(bundle), fs.constants.W_OK); } catch { return null; }
-    const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-    const asset = (release.assets || []).find(a => a.name === `PokeIdleDeck-mac-${arch}.zip`);
+    try { fs.accessSync(WIN ? bundle : path.dirname(bundle), fs.constants.W_OK); } catch { return null; }
+    const asset = (release.assets || []).find(a => a.name === assetName());
     return asset ? { bundle, asset } : null;
   }
 
@@ -118,6 +121,17 @@ class Updater {
 
     const out = path.join(temp, 'novo');
     fs.mkdirSync(out);
+    if (WIN) {
+      await run(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', out]);
+      const exe = findExe(out);
+      if (!exe) throw new Error('o .zip não tem o PokeIdleDeck.exe');
+      const script = path.join(os.tmpdir(), `pokeidle-trocar-${process.pid}.cmd`);
+      fs.writeFileSync(script, winSwapScript(process.pid, bundle, path.dirname(exe), temp));
+      spawn(process.env.ComSpec || 'cmd.exe', ['/c', script], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+      this.log(`atualização: ${version} pronta, trocando o app`);
+      setTimeout(() => app.quit(), 500);
+      return;
+    }
     await run('/usr/bin/ditto', ['-x', '-k', zip, out]); // mantém links simbólicos e permissões
     const fresh = path.join(out, 'PokeIdleDeck.app');
     if (!fs.existsSync(fresh)) throw new Error('o .zip não tem o PokeIdleDeck.app');
@@ -148,4 +162,36 @@ rm -rf ${q(temp)}
 `;
 }
 
-module.exports = { Updater, newer, swapScript };
+/** A pasta do zip do Windows que tem o PokeIdleDeck.exe (na raiz ou numa subpasta). */
+function findExe(dir, depth = 0) {
+  const direct = path.join(dir, 'PokeIdleDeck.exe');
+  if (fs.existsSync(direct)) return direct;
+  if (depth > 1) return null;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) { const f = findExe(path.join(dir, e.name), depth + 1); if (f) return f; }
+  }
+  return null;
+}
+
+/** Windows: espera o deck fechar, copia a versão nova por cima da pasta do app e abre de novo. */
+function winSwapScript(pid, appDir, fresh, temp) {
+  return [
+    '@echo off',
+    'set n=0',
+    ':espera',
+    `tasklist /FI "PID eq ${pid}" /NH | find "${pid}" >nul || goto troca`,
+    'set /a n+=1',
+    'if %n% GEQ 120 goto troca',
+    'timeout /t 1 /nobreak >nul',
+    'goto espera',
+    ':troca',
+    'timeout /t 2 /nobreak >nul',
+    `robocopy "${fresh}" "${appDir}" /E /R:10 /W:1 /NFL /NDL /NJH /NJS >nul`,
+    `start "" "${path.join(appDir, 'PokeIdleDeck.exe')}"`,
+    `rmdir /s /q "${temp}"`,
+    '(goto) 2>nul & del "%~f0"',
+    '',
+  ].join('\r\n');
+}
+
+module.exports = { Updater, newer, swapScript, winSwapScript, findExe };
