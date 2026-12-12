@@ -16,7 +16,8 @@ O `deck.json`, os logs, o registro dos resgates e os perfis das contas ficam nes
 
 Não precisa de Node.js nem de instalador.
 
-1. Abra a [última versão](https://github.com/MecWirsin/pokeidle-deck/releases/latest) e baixe **`PokeIdleDeck-windows-x64.zip`**.
+1. Abra a página de [versões](https://github.com/MecWirsin/pokeidle-deck/releases) e, na versão mais de cima que tiver
+   **`PokeIdleDeck-windows-x64.zip`**, baixe esse arquivo.
 2. Clique com o botão direito no zip → **Extrair tudo…** e extraia para uma pasta sua, por exemplo
    `Documentos\PokeIdleDeck`. Não use `Arquivos de Programas`: lá o deck não consegue se atualizar sozinho.
 3. Abra a pasta e dê dois cliques em **`PokeIdleDeck.exe`**.
@@ -53,8 +54,13 @@ na barra de baixo salva um .zip na Mesa (sem senha, token nem cookie) para manda
 O app pronto (Mac ou Windows) confere o GitHub ao abrir e a cada 6 horas. Quando sai uma release nova, ele mostra o que mudou e
 pergunta: **Instalar**, **Agora não** ou **Pular esta versão**. Em "Instalar" ele baixa o .zip certo (Windows, Mac
 Apple Silicon ou Intel), fecha, troca o app e abre de novo, com os logins e a config como estavam.
-Para publicar uma versão: suba o `version` do package.json, rode `node scripts/pack-mac.js` e `npm run pack-win`
-e crie a release `v<versão>` com os três .zip.
+Cada sistema só vê as atualizações feitas para ele: o deck procura a release mais nova que tenha o zip do sistema dele.
+
+Para publicar uma versão: suba o `version` do package.json e gere só os zips dos sistemas que mudaram
+(`node scripts/pack-mac.js` para o Mac, `npm run pack-win` para o Windows). Crie a release `v<versão>` com esses zips.
+Release **sem** os zips do Mac vai com `--latest=false` (`gh release create ... --latest=false`): o "Latest" do GitHub fica
+sempre na última versão do Mac, que é para onde aponta o link de download do Mac. Os apps do Mac até a 2026.12.10 só
+olham a "Latest".
 
 ## Trazer tudo do deck antigo do Windows
 

@@ -10,7 +10,9 @@ const { execFile, spawn } = require('child_process');
 const { app, net, shell } = require('electron');
 
 const REPO = 'MecWirsin/pokeidle-deck';
-const LATEST = process.env.POKEIDLE_UPDATE_FEED || `https://api.github.com/repos/${REPO}/releases/latest`; // a variável é só para testar
+// Todas as releases (não só a "mais recente"): cada sistema pega a mais nova que tenha o zip dele, então uma
+// atualização só para Windows não aparece no Mac e vice-versa. A variável é só para testar.
+const FEED = process.env.POKEIDLE_UPDATE_FEED || `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const FIRST_CHECK = 20 * 1000;
 const EVERY = 6 * 60 * 60 * 1000;
 
@@ -38,6 +40,17 @@ function appBundle() {
 const WIN = process.platform === 'win32';
 const assetName = () => (WIN ? 'PokeIdleDeck-windows-x64.zip' : `PokeIdleDeck-mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}.zip`);
 
+/** A release mais nova que tenha o zip deste sistema e seja maior que a versão atual (ou null). */
+function pickRelease(list, current, asset = assetName()) {
+  let best = null;
+  for (const r of Array.isArray(list) ? list : [list]) {
+    if (!r || r.draft || r.prerelease || !(r.assets || []).some(a => a.name === asset)) continue;
+    const v = String(r.tag_name || '').replace(/^v/i, '');
+    if (v && newer(v, current) && (!best || newer(v, best.tag_name))) best = r;
+  }
+  return best;
+}
+
 class Updater {
   constructor(deck, log = () => {}) {
     this.deck = deck;
@@ -60,8 +73,8 @@ class Updater {
 
   stop() { clearInterval(this.timer); }
 
-  async latest() {
-    const res = await net.fetch(LATEST, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PokeIdleDeck' } });
+  async releases() {
+    const res = await net.fetch(FEED, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PokeIdleDeck' } });
     if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
     return res.json();
   }
@@ -69,9 +82,9 @@ class Updater {
   async check(current = app.getVersion()) {
     if (this.busy) return;
     let release;
-    try { release = await this.latest(); } catch (e) { this.log(`atualização: não consegui conferir (${e.message})`); return; }
-    const version = String(release.tag_name || '').replace(/^v/i, '');
-    if (!version || !newer(version, current)) return;
+    try { release = pickRelease(await this.releases(), current); } catch (e) { this.log(`atualização: não consegui conferir (${e.message})`); return; }
+    if (!release) return;
+    const version = String(release.tag_name).replace(/^v/i, '');
     if (this.asked === version || this.state().skip === version) return;
     this.asked = version;
     this.log(`atualização: versão ${version} disponível (esta é ${current})`);
@@ -194,4 +207,4 @@ function winSwapScript(pid, appDir, fresh, temp) {
   ].join('\r\n');
 }
 
-module.exports = { Updater, newer, swapScript, winSwapScript, findExe };
+module.exports = { Updater, newer, pickRelease, swapScript, winSwapScript, findExe };
