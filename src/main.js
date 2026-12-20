@@ -16,10 +16,13 @@ for (const s of ['disable-background-timer-throttling', 'disable-backgrounding-o
   app.commandLine.appendSwitch(s);
 }
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-// Sem isolamento por site: cada anúncio e cada verificação da Cloudflare dentro do jogo virava um processo
-// próprio (~38 processos de página em vez de ~7). Medido: 2,56 GB → 1,80 GB com as 4 contas abertas.
-app.commandLine.appendSwitch('disable-site-isolation-trials');
-app.commandLine.appendSwitch('disable-features', 'IsolateOrigins,site-per-process');
+// Sem isolamento por site (só no Windows): cada anúncio e cada verificação da Cloudflare dentro do jogo virava um
+// processo próprio (~38 processos de página em vez de ~7). Medido: 2,56 GB → 1,80 GB com as 4 contas abertas.
+// No Mac travou o computador todo (versão 2026.12.20), então lá fica o isolamento normal.
+if (process.platform !== 'darwin') {
+  app.commandLine.appendSwitch('disable-site-isolation-trials');
+  app.commandLine.appendSwitch('disable-features', 'IsolateOrigins,site-per-process');
+}
 
 const C = require('./lib/config');
 const { Pane } = require('./lib/pane');
